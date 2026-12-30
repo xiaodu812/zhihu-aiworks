@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>取件码统计器</title>
+<style>body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fb;color:#17203a}main{max-width:640px;margin:0 auto;padding:20px}h1{font-size:28px}textarea{width:100%;height:130px;border:1px solid #ccd;border-radius:14px;padding:12px;font-size:16px;box-sizing:border-box}button{background:#2456e6;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;margin:10px 6px 10px 0}.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #0001}.code{font-size:24px;font-weight:700;letter-spacing:1px}.done{opacity:.45;text-decoration:line-through}.stat{font-size:18px;margin:12px 0}</style></head>
+<body><main><h1>📦 取件码统计器</h1><p>把取件短信整段粘进来，自动抠出取件码，不用一条条翻短信。数据只存本机浏览器。</p>
+<textarea id="in" placeholder="粘贴取件短信，例如：您的包裹已到菜鸟驿站，取件码 8-3-1024，请及时取件"></textarea>
+<button onclick="add()">提取取件码</button><button onclick="clearDone()" style="background:#667">清掉已取</button>
+<div class="stat" id="stat"></div><div id="list"></div></main>
+<script>
+let items=JSON.parse(localStorage.getItem('pickup')||'[]');
+function save(){localStorage.setItem('pickup',JSON.stringify(items));render()}
+function add(){const t=document.getElementById('in').value;const found=t.match(/[A-Za-z0-9]{1,4}[-－—][A-Za-z0-9]{1,4}[-－—][A-Za-z0-9]{1,6}|取件码[:：\s]*([A-Za-z0-9-]{4,12})/g)||[];
+ let n=0;found.forEach(s=>{let c=s.replace(/取件码[:：\s]*/,'').trim();if(c&&!items.some(i=>i.c===c&&!i.done)){items.unshift({c,done:false,t:Date.now()});n++}});
+ document.getElementById('in').value='';save();alert(n?('新增 '+n+' 个取件码'):'没抠到取件码，检查短信里有没有类似 8-3-1024 的码')}
+function toggle(i){items[i].done=!items[i].done;save()}
+function copy(c){navigator.clipboard&&navigator.clipboard.writeText(c);alert('已复制 '+c)}
+function clearDone(){items=items.filter(i=>!i.done);save()}
+function render(){const left=items.filter(i=>!i.done).length;document.getElementById('stat').textContent='待取 '+left+' 件 / 共 '+items.length+' 件';
+ document.getElementById('list').innerHTML=items.map((i,x)=>'<div class="card"><span class="code '+(i.done?'done':'')+'">'+i.c+'</span><span><button onclick="copy(\''+i.c+'\')">复制</button><button onclick="toggle('+x+')" style="background:'+(i.done?'#999':'#18a058')+'">'+(i.done?'恢复':'已取')+'</button></span></div>').join('')||'<p>还没有取件码，粘一条短信试试。</p>'}
+render();
+</script></body></html>
